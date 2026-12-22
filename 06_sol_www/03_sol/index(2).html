@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interaktywna symulacja rzutu ukośnego bez oporu powietrza.">
+<title>Rzut ukośny | Laboratorium mechaniki</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg:#101820;
+    --panel:#16232d;
+    --panel-hi:#1b2b36;
+    --border:#30444e;
+    --text:#edf5f5;
+    --muted:#a6bbc3;
+    --teal:#5be3cf;
+    --teal-dark:#073f3c;
+    --amber:#f6bf66;
+    --blue:#89b9fa;
+    --grid:#30424c;
+    --radius:14px;
+}
+* { box-sizing:border-box; }
+body {
+    margin:0; color:var(--text); background:var(--bg);
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+button,input,select { font:inherit; }
+button,select { cursor:pointer; }
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible {
+    outline:3px solid var(--amber); outline-offset:4px;
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+header { border-bottom:1px solid var(--border); background:#121e27; }
+.header-inner { max-width:1420px; margin:auto; padding:24px 32px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.header-main { display:flex; align-items:center; gap:17px; }
+.logo { display:grid; place-items:center; width:50px; height:50px; border:1px solid #4d817f; color:var(--teal); border-radius:12px; }
+.logo { font-size:32px; line-height:1; font-weight:400; }
+h1 { margin:0; font-size:clamp(25px,3vw,34px); font-weight:700; letter-spacing:-.04em; line-height:1.15; }
+header p { color:var(--muted); margin:5px 0 0; font-size:13px; }
+.model { color:var(--muted); font-size:13px; border:1px solid var(--border); padding:7px 12px; border-radius:6px; white-space:nowrap; }
+main { max-width:1420px; margin:auto; padding:26px 32px 32px; }
+.workspace { display:grid; grid-template-columns:290px minmax(0,1fr); gap:18px; align-items:start; }
+.panel { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); min-width:0; }
+.controls { padding:21px; }
+h2 { font-size:17px; letter-spacing:-.02em; margin:0; line-height:1.3; font-weight:650; }
+.section-note { font-size:12px; color:var(--muted); margin:7px 0 20px; }
+.param { margin:0 0 21px; }
+.param-label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; font-weight:550; }
+output { color:var(--teal); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+input[type=range] { width:100%; margin:12px 0 3px; cursor:pointer; accent-color:var(--teal); display:block; min-height:20px; }
+.range-limits { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; }
+hr { border:0; border-top:1px solid var(--border); margin:19px 0; }
+.preset-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px; }
+button { border:1px solid var(--border); border-radius:8px; background:var(--panel-hi); color:var(--text); padding:9px 12px; font-size:13px; font-weight:600; transition:background .15s,border .15s; }
+button:hover:not(:disabled) { background:#29404c; border-color:#70919a; }
+button.primary { background:var(--teal); border-color:var(--teal); color:#103432; }
+button.primary:hover:not(:disabled) { background:#a1f3e7; color:#103432; }
+button[aria-pressed=true]:not(.primary) { border-color:var(--teal); color:var(--teal); }
+fieldset { border:0; padding:0; margin:0; min-width:0; }
+legend { font-size:13px; font-weight:650; padding:0; margin:0 0 10px; color:var(--text); }
+.check { display:flex; align-items:center; gap:9px; font-size:13px; margin:8px 0; color:var(--muted); cursor:pointer; }
+.check input { width:15px; height:15px; margin:0; accent-color:var(--teal); }
+.swatch { width:17px; height:3px; border-radius:3px; flex:none; }
+.chart-panel { overflow:hidden; }
+.chart-header { padding:20px 21px 13px; display:flex; justify-content:space-between; align-items:start; gap:12px; }
+.chart-header p { color:var(--muted); margin:4px 0 0; font-size:12px; }
+.status { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.status-dot { width:8px; height:8px; background:var(--muted); border-radius:50%; }
+.status.running { color:var(--teal); }
+.status.running .status-dot { background:var(--teal); box-shadow:0 0 12px #5be3cf70; }
+.status.finished .status-dot { background:var(--amber); }
+.chart-wrap { margin:0 16px; height:clamp(315px,42vw,520px); background:#101c25; border:1px solid #2c414b; border-radius:10px; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; }
+.legend-row { display:flex; flex-wrap:wrap; align-items:center; gap:7px 17px; padding:10px 21px 12px; color:var(--muted); font-size:11px; }
+.legend-item { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.legend-dash { width:20px; border-top:2px dashed #829aa8; }
+.legend-note { flex:1 1 270px; }
+.timeline { padding:13px 21px 20px; border-top:1px solid var(--border); }
+.timeline-label { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; }
+.timeline input { margin-top:7px; }
+.playback { margin-top:12px; display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+.playback button { min-width:90px; }
+.playback label { color:var(--muted); font-size:12px; display:flex; align-items:center; gap:8px; margin-left:auto; }
+select { background:#1b2b36; color:var(--text); border:1px solid var(--border); border-radius:7px; padding:7px 8px; }
+.readings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.metric { border:1px solid var(--border); padding:14px 16px; border-radius:10px; background:var(--panel); min-width:0; }
+.metric .label { color:var(--muted); font-size:12px; display:block; }
+.metric strong { font-size:clamp(20px,2.4vw,27px); font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.04em; white-space:nowrap; }
+.metric .unit { font-size:12px; color:var(--muted); margin-left:4px; white-space:nowrap; }
+.instant { padding:19px 21px; margin-top:15px; }
+.instant h2 { margin-bottom:13px; }
+.instant-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px 14px; }
+.instant-cell { min-width:0; }
+.instant-cell .label { display:block; color:var(--muted); font-size:11px; }
+.instant-cell strong { display:block; font-size:17px; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.instant-cell small { display:block; font-size:11px; color:var(--muted); }
+.instant-cell.velocity strong { color:var(--teal); }
+.instant-cell.accel strong { color:var(--amber); }
+.theory { margin-top:18px; padding:22px; }
+.theory summary { cursor:pointer; font-size:16px; font-weight:650; }
+.theory-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:24px; margin-top:17px; }
+.theory p { margin:0 0 12px; font-size:13px; color:var(--muted); }
+.formula { display:block; padding:8px 12px; border-left:2px solid #4d817f; margin:7px 0; background:#101c25; font-family:Cambria,"Times New Roman",serif; font-size:17px; color:var(--text); overflow-wrap:anywhere; }
+footer { text-align:center; font-size:12px; color:var(--muted); padding:10px 22px 26px; }
+@media (max-width:1000px) {
+    .workspace { grid-template-columns:260px minmax(0,1fr); }
+    .instant-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    main { padding:20px; }
+    .header-inner { padding:20px; }
+}
+@media (max-width:740px) {
+    .workspace { grid-template-columns:1fr; }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+    .controls h2,.controls .section-note,.controls hr,.controls fieldset,.controls .preset-section { grid-column:1/-1; }
+    .param { margin-bottom:15px; }
+    .controls hr { width:100%; }
+    .chart-wrap { height:360px; margin:0 10px; }
+    .chart-header { padding:15px 14px 11px; }
+    .legend-row { padding:10px 14px; }
+    .timeline { padding:12px 14px 16px; }
+    .playback label { margin-left:0; }
+    .theory-grid { grid-template-columns:1fr; gap:10px; }
+    .model { display:none; }
+    .readings { gap:8px; }
+    .metric { padding:10px 9px; }
+    main { padding:12px; }
+    .header-inner { padding:17px 14px; }
+    .logo { width:42px; height:42px; }
+    .header-main { gap:11px; }
+}
+@media (max-width:370px) {
+    .controls { padding:15px; gap:0 12px; }
+    .param-label { align-items:start; flex-direction:column; gap:2px; }
+    .metric strong { display:block; font-size:21px; }
+    .metric .unit { margin-left:0; }
+    .playback button { min-width:73px; padding:8px; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <div class="header-main">
+            <div class="logo" aria-hidden="true">
+                ↗
+            </div>
+            <div><h1>Rzut ukośny</h1><p>Interaktywne laboratorium mechaniki klasycznej</p></div>
+        </div>
+        <div class="model">Model idealny · bez oporu powietrza</div>
+    </div>
+</header>
+<main>
+    <div class="workspace">
+        <aside class="panel controls" aria-label="Parametry symulacji">
+            <h2>Parametry początkowe</h2>
+            <p class="section-note">Zmiana parametru zatrzymuje i zeruje czas symulacji.</p>
+            <div class="param">
+                <div class="param-label"><label for="velocity">Prędkość v₀</label><output id="velocityOut" for="velocity">25,0 m/s</output></div>
+                <input id="velocity" type="range" min="1" max="60" step="0.5" value="25">
+                <div class="range-limits"><span>1 m/s</span><span>60 m/s</span></div>
+            </div>
+            <div class="param">
+                <div class="param-label"><label for="angle">Kąt α</label><output id="angleOut" for="angle">40°</output></div>
+                <input id="angle" type="range" min="0" max="90" step="1" value="40">
+                <div class="range-limits"><span>0°</span><span>90°</span></div>
+            </div>
+            <div class="param">
+                <div class="param-label"><label for="gravity">Przyspieszenie g</label><output id="gravityOut" for="gravity">9,81 m/s²</output></div>
+                <input id="gravity" type="range" min="1" max="25" step="0.01" value="9.81">
+                <div class="range-limits"><span>1 m/s²</span><span>25 m/s²</span></div>
+            </div>
+            <div class="param">
+                <div class="param-label"><label for="height">Wysokość h₀</label><output id="heightOut" for="height">0,0 m</output></div>
+                <input id="height" type="range" min="0" max="50" step="0.5" value="0">
+                <div class="range-limits"><span>0 m</span><span>50 m</span></div>
+            </div>
+            <hr>
+            <div class="preset-section">
+                <fieldset>
+                    <legend>Wartość g na powierzchni</legend>
+                    <div class="preset-row">
+                        <button type="button" class="preset" data-gravity="9.81" aria-pressed="true">Ziemia</button>
+                        <button type="button" class="preset" data-gravity="1.62" aria-pressed="false">Księżyc</button>
+                        <button type="button" class="preset" data-gravity="3.71" aria-pressed="false">Mars</button>
+                    </div>
+                </fieldset>
+            </div>
+            <hr>
+            <fieldset>
+                <legend>Wektory na wykresie</legend>
+                <label class="check"><input id="showV" type="checkbox" checked><span class="swatch" style="background:var(--teal)"></span> Prędkość v</label>
+                <label class="check"><input id="showA" type="checkbox" checked><span class="swatch" style="background:var(--amber)"></span> Przyspieszenie a</label>
+                <label class="check"><input id="showComponents" type="checkbox"><span class="swatch" style="background:var(--blue)"></span> Składowe vₓ, vᵧ</label>
+            </fieldset>
+        </aside>
+        <div class="simulation">
+            <section class="panel chart-panel" aria-labelledby="chart-title">
+                <div class="chart-header">
+                    <div><h2 id="chart-title">Tor ruchu</h2><p>Położenie w układzie (x, y) · osie w metrach, jednakowa skala</p></div>
+                    <div class="status" id="status"><span class="status-dot"></span><span id="statusText" role="status">Gotowy</span></div>
+                </div>
+                <div class="chart-wrap" id="chartWrap"><canvas id="plot" role="img" aria-label="Wykres toru rzutu ukośnego, bieżącego położenia i wektorów prędkości oraz przyspieszenia. Dane liczbowe pod wykresem.">Wykres wymaga obsługi elementu canvas przez przeglądarkę.</canvas></div>
+                <div class="legend-row" aria-label="Legenda wykresu">
+                    <span class="legend-item"><span class="legend-dash"></span> Przewidywany tor</span>
+                    <span class="legend-item"><span class="swatch" style="background:#5be3cf"></span> Przebyty tor i v</span>
+                    <span class="legend-item"><span class="swatch" style="background:#f6bf66"></span> a</span>
+                    <span class="legend-note">Odrębne skale strzałek v i a są stałe w obrębie danego lotu. Wartości liczbowe pod wykresem.</span>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-label"><label for="timeSlider">Czas symulacji</label><output id="timeOut" for="timeSlider">0,00 / 0,00 s</output></div>
+                    <input type="range" id="timeSlider" min="0" max="1000" step="1" value="0">
+                    <div class="playback">
+                        <button id="play" type="button" class="primary">▶ Start</button>
+                        <button id="pause" type="button">Ⅱ Pauza</button>
+                        <button id="reset" type="button">↺ Reset</button>
+                        <button id="step" type="button">Krok +0,1 s</button>
+                        <label for="rate">Tempo <select id="rate"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+                    </div>
+                </div>
+            </section>
+            <section class="readings" aria-label="Wyniki obliczeń">
+                <div class="metric"><span class="label">Czas lotu T</span><strong id="metricT">—</strong><span class="unit">s</span></div>
+                <div class="metric"><span class="label">Zasięg R</span><strong id="metricR">—</strong><span class="unit">m</span></div>
+                <div class="metric"><span class="label">Maks. wysokość H</span><strong id="metricH">—</strong><span class="unit">m</span></div>
+            </section>
+            <section class="panel instant" aria-labelledby="instant-title">
+                <h2 id="instant-title">Parametry chwilowe</h2>
+                <div class="instant-grid">
+                    <div class="instant-cell"><span class="label">Położenie x</span><strong id="nowX">0,00</strong><small>m</small></div>
+                    <div class="instant-cell"><span class="label">Położenie y</span><strong id="nowY">0,00</strong><small>m</small></div>
+                    <div class="instant-cell velocity"><span class="label">Prędkość vₓ</span><strong id="nowVX">—</strong><small>m/s</small></div>
+                    <div class="instant-cell velocity"><span class="label">Prędkość vᵧ</span><strong id="nowVY">—</strong><small>m/s</small></div>
+                    <div class="instant-cell velocity"><span class="label">Szybkość |v|</span><strong id="nowV">—</strong><small>m/s</small></div>
+                    <div class="instant-cell accel"><span class="label">Przyspieszenie aᵧ</span><strong id="nowAY">—</strong><small>m/s²</small></div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <details class="panel theory">
+        <summary>Model fizyczny i równania ruchu</summary>
+        <div class="theory-grid">
+            <div>
+                <p>W jednorodnym polu grawitacyjnym, pomijając opór powietrza, przyjmujemy punkt startowy (0, h₀) i oś y skierowaną w górę. Kąt α mierzymy względem dodatniej osi x.</p>
+                <span class="formula">x(t) = v₀ cos(α) · t</span>
+                <span class="formula">y(t) = h₀ + v₀ sin(α) · t − ½gt²</span>
+                <span class="formula">v(t) = (v₀ cos(α), v₀ sin(α) − gt)</span>
+                <span class="formula">a(t) = (0, −g)</span>
+            </div>
+            <div>
+                <p>Czas lotu to nieujemny pierwiastek równania y(T) = 0 odpowiadający lądowaniu. Jeżeli ciało startuje poziomo z powierzchni (h₀ = 0), T = 0 w tym idealnym modelu.</p>
+                <span class="formula">T = [v₀ sin(α) + √(v₀² sin²(α) + 2gh₀)] / g</span>
+                <span class="formula">R = v₀ cos(α) · T</span>
+                <span class="formula">H = h₀ + v₀² sin²(α) / (2g)</span>
+                <p>Symulacja przedstawia rozwiązanie analityczne od startu do pierwszego lądowania; wartości w chwili T odnoszą się do momentu bezpośrednio przed zderzeniem z podłożem.</p>
+            </div>
+        </div>
+    </details>
+</main>
+<footer>Rzut ukośny · g = 9,81 m/s² dla domyślnego modelu ziemskiego</footer>
+<script>
+"use strict";
+
+// Rozwiązanie analityczne w jednostkach SI; kąt w radianach wewnątrz modelu.
+function model(v0, angleDeg, g, h0) {
+    const theta = angleDeg * Math.PI / 180;
+    // Unikamy szczątkowego cos(π/2) przy rzucie dokładnie pionowym.
+    const vx = angleDeg === 90 ? 0 : v0 * Math.cos(theta);
+    const vy0 = angleDeg === 0 ? 0 : v0 * Math.sin(theta);
+    const T = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * h0)) / g;
+    return {v0, angleDeg, g, h0, vx, vy0, T, R:vx*T, H:h0+vy0*vy0/(2*g), tPeak:vy0/g};
+}
+function at(m, t) {
+    const tau = Math.min(m.T, Math.max(0, t));
+    const y = tau === m.T ? 0 : Math.max(0, m.h0 + m.vy0*tau - 0.5*m.g*tau*tau);
+    const vy = m.vy0-m.g*tau;
+    return {x:m.vx*tau,y,vx:m.vx,vy,v:Math.hypot(m.vx,vy),ax:0,ay:-m.g};
+}
+const $ = id => document.getElementById(id);
+const ui = Object.fromEntries([
+    "velocity","angle","gravity","height","velocityOut","angleOut","gravityOut","heightOut",
+    "showV","showA","showComponents","status","statusText","plot","chartWrap","timeSlider","timeOut",
+    "play","pause","reset","step","rate","metricT","metricR","metricH","nowX","nowY","nowVX","nowVY","nowV","nowAY"
+].map(id=>[id,$(id)]));
+const presets = [...document.querySelectorAll(".preset")];
+const fmt = (n,d=2)=> (Math.abs(n)<0.5*10**(-d)?0:n).toLocaleString("pl-PL",{minimumFractionDigits:d,maximumFractionDigits:d});
+const ctx = ui.plot.getContext("2d");
+let m = model(25,40,9.81,0), t = 0, playing = false, previousTime = null, frame = null;
+let W=0, H=0, dpr=1;
+
+function readModel() {
+    return model(+ui.velocity.value,+ui.angle.value,+ui.gravity.value,+ui.height.value);
+}
+function displayParameters() {
+    ui.velocityOut.textContent=fmt(m.v0,1)+" m/s";
+    ui.angleOut.textContent=fmt(m.angleDeg,0)+"°";
+    ui.gravityOut.textContent=fmt(m.g,2)+" m/s²";
+    ui.heightOut.textContent=fmt(m.h0,1)+" m";
+    ui.metricT.textContent=fmt(m.T);
+    ui.metricR.textContent=fmt(m.R);
+    ui.metricH.textContent=fmt(m.H);
+    presets.forEach(b=>b.setAttribute("aria-pressed",String(Math.abs(+b.dataset.gravity-m.g)<0.0001)));
+}
+function displayStatus() {
+    let label="Gotowy", cls="";
+    if (m.T===0) { label="Brak lotu"; cls="finished"; }
+    else if (playing) { label="W ruchu"; cls="running"; }
+    else if(t>=m.T) { label="Lądowanie"; cls="finished"; }
+    else if(t>0) label="Pauza";
+    ui.status.className="status "+cls;
+    if(ui.statusText.textContent!==label)ui.statusText.textContent=label;
+    ui.play.disabled=playing||m.T===0;
+    ui.play.textContent=t>=m.T&&m.T>0?"▶ Od nowa":"▶ Start";
+    ui.pause.disabled=!playing;
+    ui.step.disabled=playing||t>=m.T;
+    ui.timeSlider.disabled=m.T===0;
+}
+function displayInstant() {
+    const p=at(m,t);
+    ui.timeOut.textContent=fmt(t)+" / "+fmt(m.T)+" s";
+    ui.timeSlider.value=m.T>0?Math.round(t/m.T*1000):0;
+    ui.timeSlider.setAttribute("aria-valuetext",fmt(t)+" sekund z "+fmt(m.T));
+    for (const [id,val] of [["nowX",p.x],["nowY",p.y],["nowVX",p.vx],["nowVY",p.vy],["nowV",p.v],["nowAY",p.ay]]) ui[id].textContent=fmt(val);
+}
+
+// Wykres ma taką samą skalę przestrzenną dla x i y.
+function niceStep(span,target) {
+    const n=Math.max(span/target,1e-8), p=10**Math.floor(Math.log10(n)), r=n/p;
+    return (r<=1?1:r<=2?2:r<=5?5:10)*p;
+}
+function tickFormat(n,step) {
+    const dec=Math.min(5,Math.max(0,-Math.floor(Math.log10(step))+1));
+    return n.toLocaleString("pl-PL",{maximumFractionDigits:dec});
+}
+function line(x1,y1,x2,y2,color,width=1,dash=[]) {
+    ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+    ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+}
+function label(text,x,y,color="#aec5cd",align="left",font="12px system-ui") {
+    ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(text,x,y);
+}
+function dot(x,y,r,color,outline) {
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    if(outline){ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();}
+}
+function arrow(x,y,dx,dy,color,name,offset=0) {
+    const length=Math.hypot(dx,dy);
+    if(length<0.7)return;
+    const ex=x+dx,ey=y+dy,phi=Math.atan2(dy,dx),head=Math.min(10,length*.45);
+    line(x,y,ex,ey,color,2.4);
+    ctx.beginPath();ctx.fillStyle=color;ctx.moveTo(ex,ey);
+    ctx.lineTo(ex-head*Math.cos(phi-.42),ey-head*Math.sin(phi-.42));
+    ctx.lineTo(ex-head*Math.cos(phi+.42),ey-head*Math.sin(phi+.42));ctx.closePath();ctx.fill();
+    const tx=Math.max(15,Math.min(W-15,ex+12*Math.cos(phi)+offset));
+    const ty=Math.max(12,Math.min(H-13,ey+12*Math.sin(phi)));
+    label(name,tx,ty,color,"center","bold 12px system-ui");
+}
+function draw() {
+    if(!ctx||W<=0||H<=0)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#101c25";ctx.fillRect(0,0,W,H);
+    // Przestrzeń zarezerwowana na opisy i strzałki, również przy lądowaniu.
+    const mobile=W<430, left=mobile?43:53, right=mobile?66:96, top=43, bottom=91;
+    const gw=Math.max(10,W-left-right), gh=Math.max(10,H-top-bottom);
+    const xr=Math.max(m.R, 0.5), yr=Math.max(m.H, 0.5);
+    const scale=Math.min(gw/(xr*1.08), gh/(yr*1.1));
+    const ground=H-bottom;
+    const origin=left+Math.max(0,(gw-m.R*scale)*.5);
+    const X=x=>origin+x*scale, Y=y=>ground-y*scale;
+    // Dla małych zasięgów wycentrowany tor pionowy; siatka tylko w dostępnej przestrzeni fizycznej.
+    const xmax=(W-20-origin)/scale, xmin=(left-origin)/scale, ymax=(ground-15)/scale;
+    const sx=niceStep((xmax-xmin),mobile?4:7), sy=niceStep(ymax,mobile?4:5);
+    for(let i=Math.ceil(xmin/sx);i*sx<=xmax+1e-9;i++) {
+        const val=i*sx, x=X(val);
+        if(Math.abs(x-origin)<.01)continue;
+        line(x,18,x,ground,"#283c46",1);
+        label(tickFormat(val,sx),x,ground+15,"#869da9","center","11px system-ui");
+    }
+    for(let i=1;i*sy<=ymax+1e-9;i++) {
+        const val=i*sy, y=Y(val);
+        line(left,y,W-20,y,"#283c46",1);
+        label(tickFormat(val,sy),left-9,y,"#869da9","right","11px system-ui");
+    }
+    ctx.fillStyle="#1b2a34";ctx.fillRect(left,ground,W-left-20,H-ground);
+    line(left,ground,W-20,ground,"#819ba7",1.3);
+    line(origin,15,origin,ground,"#819ba7",1.3);
+    // Tick labels below ground must be redrawn over its background.
+    for(let i=Math.ceil(xmin/sx);i*sx<=xmax+1e-9;i++){
+        label(tickFormat(i*sx,sx),X(i*sx),ground+16,"#9eb1bb","center","11px system-ui");
+    }
+    label("0",left-9,ground,"#9eb1bb","right","11px system-ui");
+    label("y [m]",left,12,"#c4d5da","left","bold 11px system-ui");
+    label("x [m]",W-20,ground+33,"#c4d5da","right","bold 11px system-ui");
+    label("podłoże",left,ground+36,"#78929e","left","11px system-ui");
+
+    // Tor pełny i część przebyta. Próbki obejmują dokładnie czas pierwszego kontaktu z podłożem.
+    const path=(end,color,width,dash)=>{
+        ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+        ctx.lineJoin="round";ctx.lineCap="round";
+        for(let i=0;i<=200;i++){
+            const p=at(m,end*i/200);
+            if(i===0)ctx.moveTo(X(p.x),Y(p.y));else ctx.lineTo(X(p.x),Y(p.y));
+        }
+        ctx.stroke();ctx.setLineDash([]);
+    };
+    path(m.T,"#8099a7",2,[6,6]);
+    if(t>0)path(t,"#5be3cf",3.2,[]);
+    const still=at(m,t);
+    const peak=at(m,m.tPeak);
+    if(m.T>0&&m.tPeak>0&&m.tPeak<m.T){
+        dot(X(peak.x),Y(peak.y),3.5,"#f6bf66");
+        label("H",X(peak.x),Y(peak.y)-13,"#f6bf66","center","bold 12px system-ui");
+    }
+    dot(X(0),Y(m.h0),3.5,"#adc3cd");
+    if(m.R>0 || m.h0>0){dot(X(m.R),Y(0),3.5,"#adc3cd");}
+    const px=X(still.x),py=Y(still.y);
+    // Jeden mnożnik dla obu składowych v; odrębny mnożnik dla a.
+    // Skale zależą od parametrów startowych, ale są stałe podczas danego lotu.
+    const vScale=(mobile?48:72)/Math.max(1,m.v0,Math.hypot(m.vx,m.vy0-m.g*m.T));
+    const aScale=(mobile?38:50)/Math.max(m.g,5);
+    if(ui.showComponents.checked){
+        if(Math.abs(still.vx)>1e-9)arrow(px,py,still.vx*vScale,0,"#89b9fa","vₓ");
+        if(Math.abs(still.vy)>1e-9)arrow(px,py,0,-still.vy*vScale,"#89b9fa","vᵧ",-10);
+    }
+    if(ui.showV.checked)arrow(px,py,still.vx*vScale,-still.vy*vScale,"#5be3cf","v",ui.showComponents.checked?12:0);
+    if(ui.showA.checked)arrow(px,py,0,m.g*aScale,"#f6bf66","a",12);
+    dot(px,py,7,"#edf7f6","#0e1a22");
+    dot(px,py,3,"#5be3cf");
+    if(m.T===0)label("Brak lotu nad podłożem",W/2,24,"#f6bf66","center","bold 12px system-ui");
+}
+function render() { displayInstant();displayStatus();draw(); }
+function resize() {
+    W=Math.max(1,ui.plot.clientWidth);H=Math.max(1,ui.plot.clientHeight);
+    dpr=Math.min(window.devicePixelRatio||1,3);
+    ui.plot.width=Math.round(W*dpr);ui.plot.height=Math.round(H*dpr);
+    draw();
+}
+function halt() {
+    playing=false;previousTime=null;
+    if(frame!==null){cancelAnimationFrame(frame);frame=null;}
+}
+function updateParameters() {
+    halt();m=readModel();t=0;displayParameters();render();
+}
+function animate(timestamp) {
+    if(!playing)return;
+    if(previousTime!==null)t=Math.min(m.T,t+Math.min(0.10,(timestamp-previousTime)/1000)*Number(ui.rate.value));
+    previousTime=timestamp;
+    if(t>=m.T){t=m.T;halt();render();return;}
+    render();frame=requestAnimationFrame(animate);
+}
+ui.play.addEventListener("click",()=>{
+    if(m.T===0||playing)return;
+    if(t>=m.T)t=0;
+    playing=true;previousTime=null;render();frame=requestAnimationFrame(animate);
+});
+ui.pause.addEventListener("click",()=>{halt();render();});
+ui.reset.addEventListener("click",()=>{halt();t=0;render();});
+ui.step.addEventListener("click",()=>{halt();t=Math.min(m.T,t+0.1);render();});
+ui.timeSlider.addEventListener("input",()=>{halt();t=m.T*Number(ui.timeSlider.value)/1000;render();});
+[ui.velocity,ui.angle,ui.gravity,ui.height].forEach(el=>el.addEventListener("input",updateParameters));
+[ui.showV,ui.showA,ui.showComponents].forEach(el=>el.addEventListener("change",draw));
+presets.forEach(b=>b.addEventListener("click",()=>{ui.gravity.value=b.dataset.gravity;updateParameters();}));
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(ui.chartWrap);
+else window.addEventListener("resize",resize);
+displayParameters();resize();render();
+</script>
+</body>
+</html>
