@@ -1,9 +1,9 @@
-# Publikacja strony 7 — dane z API
+# Publikacja strony 7
 
 ## Strona
 
-https://NAZWA-UZYTKOWNIKA.github.io/api
+https://asstudyuwr.github.io/czastki/
 
 ## Repozytorium
 
-https://github.com/NAZWA-UZYTKOWNIKA/api
+https://github.com/ASStudyUWR/czastki/
