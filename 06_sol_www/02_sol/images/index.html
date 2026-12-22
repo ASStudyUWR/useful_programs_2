@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Grupa podstawowa, homotopie pętli i efekt Aharonova–Bohma. Wprowadzenie do topologii algebraicznej.">
+    <title>Grupa podstawowa – wprowadzenie do topologii algebraicznej</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#definicja">Przejdź do treści</a>
+    <header class="site-header">
+        <div class="nav-shell">
+            <a class="wordmark" href="#poczatek"><span class="mark" aria-hidden="true">π₁</span> Topologia algebraiczna</a>
+            <nav aria-label="Nawigacja po stronie">
+                <a href="#definicja">Definicja</a>
+                <a href="#pojecia">Pojęcia</a>
+                <a href="#przyklady">Przykłady</a>
+                <a href="#fizyka">Fizyka</a>
+                <a href="#literatura">Literatura</a>
+            </nav>
+        </div>
+    </header>
+    <section class="hero" id="poczatek" aria-labelledby="page-title">
+        <div class="hero-inner">
+            <div class="hero-text">
+                <p class="eyebrow">Wprowadzenie do topologii algebraicznej</p>
+                <h1 id="page-title">Grupa<br>podstawowa</h1>
+                <p class="lead">Jak pętle, homotopie i działanie grupowe opisują strukturę przestrzeni?</p>
+                <div class="hero-formula" aria-label="Grupa podstawowa płaszczyzny z usuniętym zerem jest izomorficzna z grupą liczb całkowitych">
+                    π₁(ℝ² ∖ {(0, 0)}, x₀) ≅ ℤ
+                </div>
+                <a class="hero-link" href="#definicja">Poznaj definicję <span aria-hidden="true">↓</span></a>
+            </div>
+            <figure class="hero-figure">
+                <img src="images/obraz.png" alt="Dwie pętle o wspólnym punkcie bazowym x₀. Pętla alfa okrąża usunięty początek układu raz, a pętla beta nie okrąża go wcale." width="1369" height="832">
+                <figcaption><strong>Dwie klasy homotopii.</strong> Pętli α nie można ściągnąć do punktu bazowego bez przejścia przez brakujący punkt; pętlę β można.</figcaption>
+            </figure>
+        </div>
+    </section>
+    <main class="content">
+        <section id="definicja" class="article-section">
+            <h2>Czym jest grupa podstawowa?</h2>
+            <p>
+                Niech X będzie przestrzenią topologiczną, a x₀ ∈ X wyróżnionym
+                punktem bazowym. Pętlą opartą w x₀ nazywamy ciągłe
+                odwzorowanie γ: [0, 1] → X, dla którego γ(0) = γ(1) = x₀.
+                Dwie pętle są homotopijne względem końców, jeżeli istnieje
+                ciągłe odkształcenie jednej pętli w drugą, podczas którego
+                oba końce pozostają w punkcie x₀.
+            </p>
+            <p>
+                Grupa podstawowa π₁(X, x₀) jest zbiorem klas homotopii
+                takich pętli z działaniem polegającym na ich sklejaniu.
+                Elementem neutralnym jest klasa pętli stałej, a elementem
+                odwrotnym do klasy danej pętli jest klasa tej samej pętli
+                przebieganej w przeciwnym kierunku. W ten sposób badamy
+                własności topologiczne przestrzeni za pomocą algebry.
+            </p>
+        </section>
+
+        <section id="pojecia" class="article-section concepts">
+            <h2>Najważniejsze pojęcia</h2>
+            <ul>
+                <li>Punkt bazowy – wspólny początek i koniec rozważanych pętli.</li>
+                <li>Homotopia względem końców – ciągłe odkształcenie przy ustalonych końcach.</li>
+                <li>Klasa homotopii – zbiór pętli równoważnych względem homotopii.</li>
+                <li>Sklejanie pętli – działanie grupowe na klasach homotopii.</li>
+                <li>Przestrzeń jednospójna – przestrzeń łukowo spójna o trywialnej grupie podstawowej.</li>
+            </ul>
+        </section>
+
+        <section id="przyklady" class="article-section examples">
+            <h2>Przykłady grup podstawowych</h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela grup podstawowych">
+            <table>
+                <caption>Grupy podstawowe wybranych przestrzeni łukowo spójnych</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Przestrzeń X</th>
+                        <th scope="col">Grupa π₁(X, x₀) z dokładnością do izomorfizmu</th>
+                        <th scope="col">Interpretacja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Płaszczyzna ℝ²</td>
+                        <td>Grupa trywialna</td>
+                        <td>Każdą pętlę można ściągnąć do punktu bazowego.</td>
+                    </tr>
+                    <tr>
+                        <td>Okrąg S¹</td>
+                        <td>ℤ</td>
+                        <td>Klasy pętli opisuje liczba nawinięć.</td>
+                    </tr>
+                    <tr>
+                        <td>Płaszczyzna z usuniętym początkiem układu ℝ² ∖ {(0, 0)}</td>
+                        <td>ℤ</td>
+                        <td>Klasy pętli opisuje liczba nawinięć wokół usuniętego punktu.</td>
+                    </tr>
+                    <tr>
+                        <td>Sfera S²</td>
+                        <td>Grupa trywialna</td>
+                        <td>Każdą pętlę można ściągnąć do punktu bazowego.</td>
+                    </tr>
+                    <tr>
+                        <td>Torus T² = S¹ × S¹</td>
+                        <td>ℤ × ℤ</td>
+                        <td>Dwie niezależne liczby nawinięć.</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section id="fizyka" class="article-section physics">
+            <h2>Zastosowanie w fizyce</h2>
+            <div class="physics-layout">
+            <p>
+                W idealizowanym efekcie Aharonova–Bohma elektrony poruszają się
+                poza nieskończenie długim solenoidem, w obszarze, w którym
+                pole magnetyczne jest zerowe. Przekrój dostępnego obszaru
+                ma niebanalną grupę podstawową izomorficzną z ℤ.
+                Dla zamkniętej drogi o liczbie nawinięć n faza związana
+                ze strumieniem magnetycznym Φ wynosi qnΦ/ℏ modulo 2π,
+                gdzie q jest ładunkiem cząstki, a ℏ zredukowaną stałą
+                Plancka. Zmiana względnej fazy może przesunąć prążki
+                interferencyjne. Topologia klasyfikuje drogi, natomiast
+                strumień magnetyczny wyznacza odpowiadające im fazy.
+            </p>
+            <figure class="ab-figure">
+                <img src="images/aharonov-bohm.png" width="1280" height="1182" alt="Schemat doświadczenia: elektrony mijają szczeliny S₁ i S₂, przechodzą wokół obszaru W z polem magnetycznym B i interferują na ekranie P." loading="lazy">
+                <figcaption>
+                    <strong>Schemat efektu Aharonova–Bohma.</strong>
+                    Dwie drogi elektronów (e₁, e₂) omijają obszar pola B (W – cienki magnes, który w innym wariancie zastępuje solenoid). Czerwone linie oznaczają potencjał wektorowy A, a I – rozkład natężenia na ekranie P.
+                    <span class="image-credit">Źródło: <a href="https://commons.wikimedia.org/wiki/File:Aharonov%E2%80%93Bohm_effect_apparatus.svg">Constant314, Wikimedia Commons</a> (2023), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wersja PNG.</span>
+                </figcaption>
+            </figure>
+            </div>
+        </section>
+    </main>
+    <footer id="literatura" class="site-footer">
+        <div class="footer-inner">
+        <h2>Literatura</h2>
+        <ul>
+            <li><a href="https://pi.math.cornell.edu/~hatcher/AT/AT.pdf">Allen Hatcher, Algebraic Topology – rozdział 1.1: The Fundamental Group</a></li>
+            <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2016/3e3e804176b9c697b16abd811b5dfa89_MIT8_06S16_Supplementry.pdf#page=24">Robert L. Jaffe, MIT OpenCourseWare – efekt Aharonova–Bohma, rozdział 4 (PDF)</a></li>
+        </ul>
+
+            <a class="back-top" href="#poczatek">Wróć na górę ↑</a>
+        </div>
+    </footer>
+</body>
+</html>
