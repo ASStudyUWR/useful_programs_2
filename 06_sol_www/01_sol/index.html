@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupa podstawowa – wprowadzenie do topologii algebraicznej</title>
+</head>
+<body>
+    <header>
+        <h1>Grupa podstawowa</h1>
+        <p>Wprowadzenie do topologii algebraicznej</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Czym jest grupa podstawowa?</h2>
+            <p>
+                Niech X będzie przestrzenią topologiczną, a x₀ ∈ X wyróżnionym
+                punktem bazowym. Pętlą opartą w x₀ nazywamy ciągłe
+                odwzorowanie γ: [0, 1] → X, dla którego γ(0) = γ(1) = x₀.
+                Dwie pętle są homotopijne względem końców, jeżeli istnieje
+                ciągłe odkształcenie jednej pętli w drugą, podczas którego
+                oba końce pozostają w punkcie x₀.
+            </p>
+            <p>
+                Grupa podstawowa π₁(X, x₀) jest zbiorem klas homotopii
+                takich pętli z działaniem polegającym na ich sklejaniu.
+                Elementem neutralnym jest klasa pętli stałej, a elementem
+                odwrotnym do klasy danej pętli jest klasa tej samej pętli
+                przebieganej w przeciwnym kierunku. W ten sposób badamy
+                własności topologiczne przestrzeni za pomocą algebry.
+            </p>
+        </section>
+
+        <section>
+            <h2>Najważniejsze pojęcia</h2>
+            <ul>
+                <li>Punkt bazowy – wspólny początek i koniec rozważanych pętli.</li>
+                <li>Homotopia względem końców – ciągłe odkształcenie przy ustalonych końcach.</li>
+                <li>Klasa homotopii – zbiór pętli równoważnych względem homotopii.</li>
+                <li>Sklejanie pętli – działanie grupowe na klasach homotopii.</li>
+                <li>Przestrzeń jednospójna – przestrzeń łukowo spójna o trywialnej grupie podstawowej.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Przykłady grup podstawowych</h2>
+            <table>
+                <caption>Grupy podstawowe wybranych przestrzeni łukowo spójnych</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Przestrzeń X</th>
+                        <th scope="col">Grupa π₁(X, x₀) z dokładnością do izomorfizmu</th>
+                        <th scope="col">Interpretacja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Płaszczyzna ℝ²</td>
+                        <td>Grupa trywialna</td>
+                        <td>Każdą pętlę można ściągnąć do punktu bazowego.</td>
+                    </tr>
+                    <tr>
+                        <td>Okrąg S¹</td>
+                        <td>ℤ</td>
+                        <td>Klasy pętli opisuje liczba nawinięć.</td>
+                    </tr>
+                    <tr>
+                        <td>Płaszczyzna z usuniętym początkiem układu ℝ² ∖ {(0, 0)}</td>
+                        <td>ℤ</td>
+                        <td>Klasy pętli opisuje liczba nawinięć wokół usuniętego punktu.</td>
+                    </tr>
+                    <tr>
+                        <td>Sfera S²</td>
+                        <td>Grupa trywialna</td>
+                        <td>Każdą pętlę można ściągnąć do punktu bazowego.</td>
+                    </tr>
+                    <tr>
+                        <td>Torus T² = S¹ × S¹</td>
+                        <td>ℤ × ℤ</td>
+                        <td>Dwie niezależne liczby nawinięć.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Zastosowanie w fizyce</h2>
+            <p>
+                W idealizowanym efekcie Aharonova–Bohma elektrony poruszają się
+                poza nieskończenie długim solenoidem, w obszarze, w którym
+                pole magnetyczne jest zerowe. Przekrój dostępnego obszaru
+                ma niebanalną grupę podstawową izomorficzną z ℤ.
+                Dla zamkniętej drogi o liczbie nawinięć n faza związana
+                ze strumieniem magnetycznym Φ wynosi qnΦ/ℏ modulo 2π,
+                gdzie q jest ładunkiem cząstki, a ℏ zredukowaną stałą
+                Plancka. Zmiana względnej fazy może przesunąć prążki
+                interferencyjne. Topologia klasyfikuje drogi, natomiast
+                strumień magnetyczny wyznacza odpowiadające im fazy.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <h2>Literatura</h2>
+        <ul>
+            <li><a href="https://pi.math.cornell.edu/~hatcher/AT/AT.pdf">Allen Hatcher, Algebraic Topology – rozdział 1.1: The Fundamental Group</a></li>
+            <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2016/3e3e804176b9c697b16abd811b5dfa89_MIT8_06S16_Supplementry.pdf#page=24">Robert L. Jaffe, MIT OpenCourseWare – efekt Aharonova–Bohma, rozdział 4 (PDF)</a></li>
+        </ul>
+    </footer>
+</body>
+</html>
